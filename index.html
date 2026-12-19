@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AutoLearn / Systems lab</title>
+<title>AutoLearn / Garage</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ice:#79edff;--line:#253442;--dim:#9caebe}
@@ -58,10 +58,85 @@ article{padding:20px}aside{margin:18px 0}
 .pin{width:34px;height:34px}
 footer{font-size:10px;letter-spacing:.6px}
 }
+
+/* Garage */
+:root{--ice:#ff5654;--line:#323232;--dim:#bdbdbd}
+body{background:#090909;color:#fafafa;max-width:1560px;padding:0 3% 30px}
+[hidden]{display:none!important}
+header{position:relative;z-index:2;padding:16px 0;margin:0 0 22px;border-color:#ffffff63}
+header button,#cars button{background:none;border:none;border-bottom:3px solid transparent;border-radius:0;font-style:italic;font-weight:800}
+header button{padding:8px 5px;font-size:clamp(14px,1.4vw,21px)}
+header nav{gap:clamp(10px,3vw,52px)}
+header button[aria-pressed=true],#cars button[aria-pressed=true]{border-color:#fa2529}
+strong{font-size:clamp(20px,2.4vw,35px);font-weight:950;letter-spacing:-.05em}
+strong:before{background:repeating-linear-gradient(90deg,#ed1c24 0 23%,transparent 23% 36%);height:.75em;width:1em;margin-right:7px}
+button,.grid{border-radius:3px;background:#161616;border-color:#404040}
+.primary{background:#dc111b;border:0;color:white;font-weight:800;font-style:italic}
+button:hover:enabled,button:focus-visible,#systems button[aria-pressed=true]{color:white;background:#391617;border-color:#fc3033}
+.right{background:#abe6b5;border-color:#abe6b5;color:#092410}
+p,aside,figcaption{color:#d2d2d2}
+aside{border-color:#ed2226}
+figure{background:radial-gradient(ellipse,#262629,#101010);border-color:#333}
+.pin{background:#161616;border-color:#fff}
+.pin[aria-pressed=true]{color:white;background:#dc111b;box-shadow:0 0 0 5px #f339394a}
+#garage{position:relative;isolation:isolate;margin-top:-106px;padding-top:106px}
+#scene{position:absolute;inset:0 -3.18% auto;aspect-ratio:16/9;z-index:-1;background-size:201% 201%;background-color:#101010}
+#scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050505ee,transparent 37%),linear-gradient(#0008,transparent 25%,transparent 79%,#090909 100%)}
+#spec{min-height:min(42vw,655px);padding:1vw 0;display:flex;align-items:start;flex-direction:column;justify-content:center;font-style:italic;font-weight:700;text-shadow:0 2px 8px black}
+#spec small{font:bold italic clamp(15px,1.55vw,24px) system-ui;color:#ff3839}
+ #spec h1{font-size:clamp(38px,4.6vw,72px);line-height:.94;text-transform:uppercase;font-weight:1000;letter-spacing:-.065em;max-width:8em;margin:22px 0 12px;transform:skewX(-4deg)}
+#series{font-size:clamp(19px,2vw,32px);text-transform:uppercase}
+#details{margin:2vw 0;font-size:clamp(14px,1.25vw,20px);line-height:1.7}
+#explore{font-size:clamp(16px,1.45vw,23px);padding:14px 20px}
+#cars{display:grid;grid-template-columns:repeat(8,1fr);gap:1.3vw;padding-top:14px}
+#cars button{color:#ccc;padding:10px 1px;font-size:clamp(13px,1.25vw,20px);white-space:nowrap}
+#cars button[aria-pressed=true]{color:white}
+#cars span{display:block;background:var(--paint);height:clamp(8px,1.3vw,20px);margin:0 7% 9px;box-shadow:inset 0 2px 5px #ffffff30}
+#context{margin:0 auto 18px;max-width:1000px;font-size:15px;color:#bbb}
+#context b{color:white}
+#lesson{max-width:1100px;margin:auto}
+#quiz{margin:24px auto}
+@media(prefers-reduced-motion:no-preference){.reveal{animation:appear .32s ease-out}@keyframes appear{from{opacity:.45}to{opacity:1}}}
+@media(max-width:900px){
+#garage{margin-top:-92px;padding-top:92px}
+#spec{padding-top:1vw;min-height:42vw}
+#cars{grid-template-columns:repeat(4,1fr)}
+#details{margin:15px 0}
+#spec h1{font-size:4.6vw}
+}
+@media(max-width:720px){
+header{padding:10px 0;margin-bottom:14px}
+header nav{gap:6px}
+header button{font-size:13px;padding:6px 3px}
+strong{font-size:clamp(15px,4.7vw,23px)}
+#garage{margin:0;padding:0}
+#scene{position:relative;margin:-14px -3.18% 0;inset:auto}
+#scene:after{background:linear-gradient(transparent 79%,#090909)}
+#spec{padding:0 1% 8px;min-height:0}
+#spec h1{font-size:clamp(32px,9vw,52px);margin:10px 0 5px;max-width:none}#spec h1 br{display:none}
+#series{font-size:16px}
+#spec small{font-size:13px}
+#details{margin:8px 0;font-size:14px}
+#explore{width:100%;padding:12px}
+#cars{padding-top:3px;gap:4px}
+#cars button{font-size:clamp(11px,3vw,16px)}
+#cars span{margin-bottom:5px}
+}
+
 </style>
-<header><strong>AutoLearn</strong><button id="mode" class="primary">Take quiz ↗</button></header>
+<header><strong>AUTOLEARN</strong><nav aria-label="Main">
+<button id="home">Garage</button><button id="learn">Lessons</button><button id="mode">Quiz</button></nav></header>
 <main>
-<section id="lesson">
+<section id="garage" aria-label="Choose your car">
+<div id="scene" role="img"></div>
+<div id="spec">
+<div id="identity" aria-live="polite"></div>
+<button class="primary" id="explore">Explore systems ↗</button>
+</div>
+<nav id="cars" aria-label="Garage lineup"></nav>
+</section>
+<section id="lesson" hidden>
+<p id="context"></p>
 <nav id="systems" aria-label="Car systems"></nav>
 <div class="grid">
 <figure><div id="diagram"></div><figcaption id="caption"></figcaption></figure>
@@ -252,13 +327,54 @@ function show(i){
 }
 get('prev').onclick=()=>show((current+5)%6);
 get('next').onclick=()=>current===5?start():show(current+1);
-function mode(test){
-  get('lesson').hidden=test;
-  get('quiz').hidden=!test;
-  get('mode').textContent=test?'Exit quiz':'Take quiz ↗';
+
+// Artwork is arranged in two 2x2 sheets in garage order.
+const lineup=[
+ ['M3 E46','BMW M3','E46 / 2003','OEM+','Titanium Silver','#c5c5c5','3.2 L inline-six','RWD','Six cylinders sit in one row. The engine diagram shows one of those cylinders in simplified form.'],
+ ['GT-R R34','Skyline <br>GT-R','R34 / 1999','Street build','Midnight Purple','#552a71','2.6 L twin-turbo six','AWD','This Nissan can send torque to the front wheels as well. Compare that with the rear-drive example.'],
+ ['Supra MK4','Toyota <br>Supra','MK4 / 1997','Street build','White','#fafafa','3.0 L twin-turbo six','RWD','The Supra Turbo uses exhaust energy to spin two turbochargers. Follow the exhaust valve in the engine lesson to see where that gas comes from.'],
+ ['911 GT3 RS','911 <br>GT3 RS','997 / 2007','Stock','Orange','#ff6800','3.6 L flat-six','RWD','The Porsche carries its engine behind the rear axle. The drivetrain lesson shows a front-engine layout for comparison.'],
+ ['C6 Z06','Corvette <br>Z06','C6 / 2006','OEM+','Blue','#124aaa','7.0 L V8','RWD','The Corvette puts its gearbox at the rear with the differential. Compare that with the separate gearbox in the drivetrain lesson.'],
+ ['RX-7 FD','Mazda <br>RX-7','FD / 1995','Street build','Candy Apple Red','#ba091d','1.3 L twin-rotor','RWD','The RX-7 uses two rotors instead of pistons. Its engine uses spark plugs, but has no connecting rods like those in the piston lesson.'],
+ ['SVT Cobra','Mustang <br>Cobra','SVT / 2003','Stock','Sonic Blue','#196bd0','4.6 L supercharged V8','RWD','The Cobra uses a belt-driven supercharger to compress incoming air. The intake valve lets that air enter the cylinder.'],
+ ['Evo IX','Lancer <br>Evo IX','Evolution IX / 2006','OEM+','Yellow','#ffd600','2.0 L turbo four','AWD','The Evo drives both axles. Look for the rear differential in the lesson and imagine a second differential for the front wheels.']
+];
+let selected=0;
+const choices=lineup.map(([label,,,,,paint],i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<span style="--paint:'+paint+'"></span>'+label;
+  b.onclick=()=>choose(i);
+  get('cars').append(b);
+  return b;
+});
+function choose(i){
+  selected=i;
+  const [label,name,year,build,color,,engine,drive,note]=lineup[i];
+  choices.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  const scene=get('scene');
+  scene.style.backgroundImage='url("garage-'+(i<4?'a':'b')+'.jpg")';
+  scene.style.backgroundPosition=(i%2?'99.75%':'0.25%')+' '+(i%4>1?'99.75%':'0.25%');
+  scene.setAttribute('aria-label',color+' '+label+' in an underground workshop');
+  scene.className='';
+  void scene.offsetWidth;
+  scene.className='reveal';
+  get('identity').innerHTML='<small>0'+(i+1)+' / 08　 '+build+'</small><h1>'+name+'</h1><div id="series">'+year+'</div><div id="details">'+color+'<br>'+engine+'　·　'+drive+'</div>';
+  get('context').innerHTML='<b>'+label+'　/　</b>'+note+' Diagrams show general examples.';
+}
+function page(id){
+  ['garage','lesson','quiz'].forEach((view,i)=>{
+    get(view).hidden=view!==id;
+    get(['home','learn','mode'][i]).setAttribute('aria-pressed',view===id);
+  });
+  get('mode').textContent=id==='quiz'?'Exit quiz':'Quiz';
   window.scrollTo(0,0);
 }
-get('mode').onclick=()=>get('quiz').hidden?start():mode(false);
+get('home').onclick=()=>page('garage');
+get('learn').onclick=()=>page('lesson');
+get('explore').onclick=()=>{select(0);page('lesson')};
+get('mode').onclick=()=>get('quiz').hidden?start():page('lesson');
+function mode(test){page(test?'quiz':'lesson')}
+
 function shuffle(items){
   const list=[...items];
   for(let i=list.length-1;i>0;i--){
@@ -307,5 +423,7 @@ function finish(){
   get('retry').onclick=()=>missed.length?start(missed):mode(false);
 }
 select(0);
+choose(0);
+page('garage');
 </script>
 </html>
