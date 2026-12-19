@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoLearn | Inside the engine</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;background:#101416;color:#f4f5ec;font:17px/1.55 system-ui;max-width:1100px;padding:0 5% 50px}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:1px solid #374144;padding:22px 0;margin-bottom:36px}
+strong{font-size:23px;letter-spacing:-1px;font-style:italic}
+em,small{color:#cbfa55}
+small{font: bold 13px monospace;letter-spacing:1.5px;text-transform:uppercase}
+button{font:inherit;font-weight:650;cursor:pointer;background:#273033;border:1px solid #465256;color:inherit;border-radius:10px;padding:11px 17px}
+button:hover:enabled,button:focus-visible{outline:2px solid #cbfa55;outline-offset:2px}
+.primary,[aria-pressed=true],.right{background:#cbfa55;border-color:#cbfa55;color:#142008}
+.wrong{color:#ffb399;border-color:#ff9169}
+h1,h2{letter-spacing:-.045em;line-height:1.1;margin:12px 0 20px}
+h1{font-size:clamp(34px,5vw,54px)}h2{font-size:32px}
+p{color:#c4cdcd}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:6%}
+figure{margin:0;border:1px solid #384244;border-radius:20px;background:radial-gradient(#344044 1px,transparent 1px) 0 0/17px 17px,#192024}
+#diagram{position:relative;max-width:450px;margin:auto}
+svg{display:block;width:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:40px;height:40px;padding:0;border:2px solid #101416;box-shadow:0 0 0 1px #b5c2c4;background:#20282c;color:white}
+.pin[aria-pressed=true]{background:#cbfa55;color:#101416;box-shadow:0 0 0 6px #cbfa5530}
+figcaption{text-align:center;color:#b6c3c5;font-size:14px;padding:0 0 17px}
+aside{padding:17px 0;border-block:1px solid #364145;margin:22px 0;color:#c6d3d6}
+aside small{display:block;margin-bottom:7px}
+#quiz{max-width:650px;margin:auto}
+#answers{display:grid;gap:10px}
+#answers button{text-align:left}
+progress{width:100%;accent-color:#cbfa55;margin:14px 0}
+@media(max-width:720px){.grid{display:block}figure{margin-bottom:20px}#diagram{max-width:300px}header{margin-bottom:18px;padding:14px 0}h1{margin:7px 0 15px}button{padding:10px 13px}h2{font-size:27px;margin:8px 0}p{margin:10px 0}}
+</style>
+<header><strong><em>///</em> AutoLearn</strong><button id="mode" class="primary">Take quiz →</button></header>
+<main>
+<section id="lesson">
+<small>01 / Gasoline engines</small>
+<h1>Inside the engine</h1>
+<div class="grid">
+<figure>
+<div id="diagram">
+<svg viewBox="0 0 400 416" role="img" aria-label="Cylinder cross-section with two valves and a spark plug above the piston. A connecting rod joins the piston to the crankshaft below.">
+<defs>
+<linearGradient id="steel"><stop stop-color="#6a7e89"/><stop offset=".35" stop-color="#e6eff0"/><stop offset="1" stop-color="#637784"/></linearGradient>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="#51626b"/></pattern>
+</defs>
+<path d="M90 65H310V282L333 307V380H67V307L90 282Z" fill="url(#hatch)" stroke="#73878e" stroke-width="2"/>
+<path d="M114 130L180 92H220L286 130V295L308 318V365H92V318L114 295Z" fill="#0e1418" stroke="#acbac1" stroke-width="4"/>
+<path d="M36 88H99L145 116" fill="none" stroke="#337b9c" stroke-width="27"/>
+<path d="M364 88H301L255 116" fill="none" stroke="#a85837" stroke-width="27"/>
+<path d="M25 88H66L57 81M66 88L57 95M334 88H375L366 81M375 88L366 95" fill="none" stroke="white" stroke-width="2"/>
+<g fill="url(#steel)" stroke="#151f24" stroke-width="2">
+<g id="valve" transform="translate(145 115) rotate(-30)"><path d="M-5 -90H5V-12L26 -3V4H-26V-3L-5 -12Z"/></g>
+<use href="#valve" transform="translate(400 0) scale(-1 1)"/>
+<rect x="190" y="22" width="20" height="75" rx="6" fill="#f2eee1"/>
+<path d="M184 61H216V80H210V103H190V80H184Z"/>
+<path d="M200 104V112M210 103V118H200" fill="none" stroke="#ddd" stroke-width="4"/>
+<circle cx="200" cy="334" r="59" fill="#43545e"/>
+<path d="M175 319L216 284Q251 271 255 306L226 349Q187 380 175 319Z"/>
+<circle cx="200" cy="334" r="22"/>
+<path d="M184 194L216 190L246 293L210 303Z"/>
+<circle cx="228" cy="299" r="22"/><circle cx="228" cy="299" r="12" fill="#34424c"/>
+<rect x="117" y="153" width="166" height="64" rx="5"/>
+<path d="M118 163H282M118 171H282M118 179H282" stroke-width="4"/>
+<circle cx="200" cy="197" r="14"/>
+</g>
+</svg>
+</div><figcaption>Select a number to explore a part</figcaption>
+</figure>
+<div><div id="detail" aria-live="polite"></div>
+<nav><button id="prev">← Back</button><button id="next" class="primary">Next part →</button></nav></div>
+</div></section>
+<section id="quiz" hidden aria-live="polite"></section>
+</main>
+<script>
+const parts = [
+  ['Piston',145,196,'Burning fuel creates pressure that pushes the piston down the cylinder.','On the compression stroke, this part moves up and squeezes the mixture.','Which part slides inside the cylinder and receives the push from expanding gases?'],
+  ['Connecting rod',211,252,'This link carries force between the piston and the crankshaft.','Its smaller end pivots at the piston pin. Its larger end follows a circle.','Which part links the piston pin to the crankshaft?'],
+  ['Crankshaft',190,343,'The crankshaft turns the up-and-down motion of the pistons into rotation.','Engine RPM tells you how many turns this shaft makes each minute.','Which rotating shaft delivers engine torque to the flywheel or flexplate?'],
+  ['Intake valve',118,68,'This valve opens to let fresh air enter the cylinder. In some engines, fuel enters with it.','Follow the blue passage inward. During intake, the piston moves down.','What opens to let fresh air into the cylinder?'],
+  ['Spark plug',200,46,'Electricity jumps across a small gap, igniting the compressed air and fuel.','The spark usually occurs just before the piston reaches the top of its compression stroke.','Which part creates an electrical spark inside the combustion chamber?'],
+  ['Exhaust valve',282,68,'This valve lets burned gases leave the cylinder through the exhaust passage.','Follow the orange passage outward. The rising piston pushes spent gases out.','Which part opens to let burned gases out of the cylinder?']
+];
+const get = id => document.getElementById(id);
+let current=0, order=[], missed=[], index=0;
+const pins=parts.map(([name,x,y],i)=>{
+  const pin=document.createElement('button');
+  pin.className='pin';
+  pin.style.left=x/4+'%';
+  pin.style.top=y/416*100+'%';
+  pin.textContent=i+1;
+  pin.setAttribute('aria-label',(i+1)+' '+name);
+  pin.onclick=()=>show(i);
+  get('diagram').append(pin);
+  return pin;
+});
+function show(i){
+  current=i;
+  pins.forEach((pin,n)=>pin.setAttribute('aria-pressed',n===i));
+  const [name,,,description,hint]=parts[i];
+  get('detail').innerHTML='<small>Part 0'+(i+1)+' / 06</small><h2>'+name+'</h2><p>'+description+'</p><aside><small>Look closer</small>'+hint+'</aside>';
+  get('next').textContent=i===5?'Take quiz →':'Next part →';
+}
+get('prev').onclick=()=>show((current+5)%6);
+get('next').onclick=()=>current===5?start():show(current+1);
+function mode(test){
+  get('lesson').hidden=test;
+  get('quiz').hidden=!test;
+  get('mode').textContent=test?'Exit quiz':'Take quiz →';
+  window.scrollTo(0,0);
+}
+get('mode').onclick=()=>get('quiz').hidden?start():mode(false);
+function shuffle(items){
+  const list=[...items];
+  for(let i=list.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [list[i],list[j]]=[list[j],list[i]];
+  }
+  return list;
+}
+function start(ids=parts.map((_,i)=>i)){
+  order=shuffle(ids);
+  missed=[];
+  index=0;
+  mode(true);
+  ask();
+}
+function ask(){
+  const id=order[index], quiz=get('quiz');
+  quiz.innerHTML='<small>Question '+(index+1)+' / '+order.length+'</small><progress max="'+order.length+'" value="'+(index+1)+'"></progress><h2>'+parts[id][5]+'</h2><div id="answers"></div><p id="feedback"></p><button class="primary" id="advance" hidden>'+(index+1===order.length?'See score':'Next question →')+'</button>';
+  const others=shuffle(parts.map((_,i)=>i).filter(i=>i!==id)).slice(0,3);
+  for(const option of shuffle([id,...others])){
+    const button=document.createElement('button');
+    button.textContent=parts[option][0];
+    get('answers').append(button);
+    button.onclick=()=>{
+      for(const b of get('answers').children){
+        b.disabled=true;
+        if(b.textContent===parts[id][0]) b.className='right';
+      }
+      if(option!==id){missed.push(id);button.className='wrong'}
+      get('feedback').textContent=(option===id?'Correct! ':'Answer: '+parts[id][0]+'. ')+parts[id][3];
+      get('advance').hidden=false;
+      get('advance').focus();
+    };
+  }
+  get('advance').onclick=()=>++index<order.length?ask():finish();
+}
+function finish(){
+  get('quiz').innerHTML='<small>Round complete</small><h1>'+(order.length-missed.length)+' / '+order.length+'</h1><p>'+(missed.length?'Review these parts: '+missed.map(i=>parts[i][0]).join(', '):'All correct! You identified every part in this round.')+'</p><nav><button id="again">Full quiz</button><button class="primary" id="retry">'+(missed.length?'Retry missed':'Explore parts')+'</button></nav>';
+  get('again').onclick=()=>start();
+  get('retry').onclick=()=>missed.length?start(missed):mode(false);
+}
+show(0);
+</script>
+</html>
