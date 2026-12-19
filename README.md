@@ -1,19 +1,27 @@
 # AutoLearn
 
-Explore the inside of a four-stroke gasoline engine. Select a numbered part to see what it does, then try a six-question quiz. You can practice just the questions you missed.
+Explore five car systems with interactive diagrams, short explanations and 30 practice questions. The app works offline in a single HTML file.
 
-## Run offline
+## Open the app
 
-Choose **Code → Download ZIP**, extract the folder and open **index.html** in a browser. No build, account or internet connection is required after download.
+[Download AutoLearn](https://github.com/carrillocedric89-png/AutoLearn/archive/refs/heads/main.zip), extract the ZIP and open **index.html** in your browser. To update an older copy, download the current version again.
 
-## Try it
+## Choose a lesson
 
-Follow the force from the piston through the connecting rod to the crankshaft. Then compare the two valves. Which one opens after the power stroke?
+| System | What to follow |
+| --- | --- |
+| Engine | How a piston turns the crankshaft |
+| Brakes | How pedal force reaches the brake pads |
+| Cooling | How coolant carries heat to the radiator |
+| Drivetrain | How torque reaches the rear wheels |
+| Suspension | How a MacPherson strut guides and damps wheel movement |
 
-The drawing is a simplified cross-section of one cylinder. It shows how parts relate to each other and is not a repair diagram.
+Select a number to inspect a part. **Take quiz** starts six shuffled questions for that system. After a round you can retry just the questions you missed. Only full rounds count toward your best score, stored locally when the browser allows it.
+
+These simplified diagrams show example layouts. Actual designs vary by vehicle.
 
 ## Contribute
 
-Open an issue with a suggested correction or a new lesson idea. For a change to the diagram, check that each numbered marker matches its explanation on both mobile and desktop. For quiz changes, test a perfect round and a missed-answer retry.
+Open an issue with a correction or a lesson idea. Each entry in the systems array of index.html contains an SVG drawing and six parts. Each part contains its name, x and y coordinates on a 400 × 416 drawing, explanation, observation and quiz question. Check all six markers on mobile and desktop, then test a perfect round and a missed-answer retry.
 
 MIT licensed. See [LICENSE](LICENSE).
