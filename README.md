@@ -1,6 +1,6 @@
 # AutoLearn
 
-Explore five car systems with interactive diagrams, short explanations and 30 practice questions. Start in an underground garage with eight selectable cars, from a silver E46 M3 to a yellow Evo IX. Each car has a short comparison note in Lessons. Garage artwork is AI-generated and represents real models with illustrative styling. Specs describe the reference powertrains, not measured output from modified cars.
+Pick one of eight cars and explore five systems. Each combination has six study cards and a matching quiz. Some questions cover principles shared by several cars. The garage artwork is AI-generated. Lessons use factory manual-transmission examples with standard brakes, regardless of cosmetic changes in the artwork.
 
 ## Open the app
 
@@ -8,22 +8,22 @@ Explore five car systems with interactive diagrams, short explanations and 30 pr
 
 Keep both garage JPEGs beside index.html for offline use. Pick a car, choose **Explore systems**, and use the system tabs to switch topics. **Quiz** tests the current system. **Garage** returns to the lineup.
 
-## Choose a lesson
+## Learn with your car
 
-| System | What to follow |
+Select a system, then use **Next** to review six cards or **Car quiz** to test yourself immediately. Try comparing the Corvette LS7 with the RX-7 rotary, or the Corvette rear transaxle with the Evo IX AWD system.
+
+| System | Topics |
 | --- | --- |
-| Engine | How a piston turns the crankshaft |
-| Brakes | How pedal force reaches the brake pads |
-| Cooling | How coolant carries heat to the radiator |
-| Drivetrain | How torque reaches the rear wheels |
-| Suspension | How a MacPherson strut guides and damps wheel movement |
+| Engine | Layout, displacement, engine family and induction |
+| Brakes | Calipers, rotor size, ventilation and pad operation |
+| Cooling | Coolant, charge air and oil cooling where applicable |
+| Drivetrain | Driven wheels, manual gearbox, shaft and differential layout |
+| Suspension | Front and rear geometry, springs and damping |
 
-Select a number to inspect a part. **Take quiz** starts six shuffled questions for that system. After a round you can retry just the questions you missed. Only full rounds count toward your best score, stored locally when the browser allows it.
-
-The five lessons are shared across the garage. These simplified diagrams show example layouts. Actual designs vary by vehicle.
+**Parts diagram** opens a separate, shared practice mode. Its example diagrams illustrate general concepts. They may differ from the selected vehicle. **Car lesson** switches back. Best full-round scores are stored locally per car and system. Diagram scores stay separate. Retry missed questions without changing the full-round score.
 
 ## Contribute
 
-Open an issue with a correction or a lesson idea. Each entry in the systems array of index.html contains an SVG drawing and six parts. Each part contains its name, x and y coordinates on a 400 × 416 drawing, explanation, observation and quiz question. Check all six markers on mobile and desktop, then test a perfect round and a missed-answer retry.
+Open an issue with a correction or a lesson idea. Factory profiles and modelDeck in index.html supply car lessons. Each entry in the systems array of index.html contains an SVG drawing and six parts. Each part contains its name, x and y coordinates on a 400 × 416 drawing, explanation, observation and quiz question. Check all six markers on mobile and desktop, then test a perfect round and a missed-answer retry.
 
 MIT licensed. See [LICENSE](LICENSE).
