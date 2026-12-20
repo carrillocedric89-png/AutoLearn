@@ -123,6 +123,14 @@ strong{font-size:clamp(15px,4.7vw,23px)}
 #cars span{margin-bottom:5px}
 }
 
+#photo{aspect-ratio:16/9;background-size:201% 201%;margin-bottom:14px}
+#lesson figure{padding-top:0}
+#diagram{margin-top:20px}
+#lesson footer{flex-wrap:wrap}
+#lesson button:disabled{opacity:.55}
+#detail h2{font-size:clamp(26px,3vw,38px)}
+#detail p{margin:12px 0 20px}
+#quiz small{letter-spacing:1px}
 </style>
 <header><strong>AUTOLEARN</strong><nav aria-label="Main">
 <button id="home">Garage</button><button id="learn">Lessons</button><button id="mode">Quiz</button></nav></header>
@@ -139,14 +147,14 @@ strong{font-size:clamp(15px,4.7vw,23px)}
 <p id="context"></p>
 <nav id="systems" aria-label="Car systems"></nav>
 <div class="grid">
-<figure><div id="diagram"></div><figcaption id="caption"></figcaption></figure>
+<figure><div id="photo" role="img"></div><div id="diagram"></div><figcaption id="caption"></figcaption></figure>
 <article>
 <div class="row"><small id="counter"></small><div id="bars"></div></div>
 <div id="detail" aria-live="polite"></div>
 <nav><button id="prev">← Back</button><button id="next" class="primary">Next part →</button></nav>
 </article>
 </div>
-<footer><span>Tap a number to explore</span><span id="best"></span></footer>
+<footer><button id="reference"></button><button id="quizNow" class="primary"></button><span id="best"></span></footer>
 </section>
 <section id="quiz" hidden aria-live="polite"></section>
 </main>
@@ -284,9 +292,13 @@ const defs = `<defs>
 const get=id=>document.getElementById(id);
 let current=0, order=[], missed=[], index=0, parts, system, pins;
 const scores={};
-try{Object.assign(scores,JSON.parse(localStorage.getItem('autoLearn.best.v2')))}catch{}
+try{
+ const legacy=JSON.parse(localStorage.getItem('autoLearn.best.v2')||'{}');
+ for(const s of systems)if(Number.isInteger(legacy[s.name]))scores['parts/'+s.name]=legacy[s.name];
+ Object.assign(scores,JSON.parse(localStorage.getItem('autoLearn.best.v3')));
+}catch{}
 function best(){
-  get('best').textContent=scores[system.name]===undefined?'6 questions':'Best '+scores[system.name]+' / 6';
+  get('best').textContent=scores[key()]===undefined?'6 questions':'Best '+scores[key()]+' / 6';
 }
 const tabs=systems.map((s,i)=>{
   const b=document.createElement('button');
@@ -296,6 +308,7 @@ const tabs=systems.map((s,i)=>{
   return b;
 });
 function select(n){
+  reference=false;
   system=systems[n];
   parts=system.parts;
   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',n===i));
@@ -313,17 +326,12 @@ function select(n){
   return pin;
 });
 
-  best();
-  show(0);
+  buildLesson();
 }
 function show(i){
   current=i;
   pins.forEach((pin,n)=>pin.setAttribute('aria-pressed',n===i));
-  const [name,,,description,hint]=parts[i];
-  get('counter').textContent=system.name+' / 0'+(i+1)+' of 06';
-  get('bars').innerHTML=parts.map((_,j)=>j===i?'<i class="active"></i>':'<i></i>').join('');
-  get('detail').innerHTML='<h2>'+name+'</h2><p>'+description+'</p><aside><small>Look closer</small>'+hint+'</aside>';
-  get('next').textContent=i===5?'Take quiz ↗':'Next part →';
+  study();
 }
 get('prev').onclick=()=>show((current+5)%6);
 get('next').onclick=()=>current===5?start():show(current+1);
@@ -339,6 +347,138 @@ const lineup=[
  ['SVT Cobra','Mustang <br>Cobra','SVT / 2003','Stock','Sonic Blue','#196bd0','4.6 L supercharged V8','RWD','The Cobra uses a belt-driven supercharger to compress incoming air. The intake valve lets that air enter the cylinder.'],
  ['Evo IX','Lancer <br>Evo IX','Evolution IX / 2006','OEM+','Yellow','#ffd600','2.0 L turbo four','AWD','The Evo drives both axles. Look for the rear differential in the lesson and imagine a second differential for the front wheels.']
 ];
+
+// Factory manual-transmission examples. Garage styling does not change the reference specs.
+const profiles=[
+ // model, engine, size, layout, induction, caliper pistons per wheel, front and rear suspension, manual gears
+ ['2003 BMW M3 E46','S54','3.2 L','Inline-six','Naturally aspirated',1,1,'Strut','Multi-link',6],
+ ['1999 Nissan Skyline GT-R R34','RB26DETT','2.6 L','Inline-six','Twin turbo',4,2,'Multi-link','Multi-link',6],
+ ['1997 Toyota Supra Turbo (US)','2JZ-GTE','3.0 L','Inline-six','Twin turbo',4,2,'Double wishbone','Double wishbone',6],
+ ['2007 Porsche 911 GT3 RS (997)','Mezger flat-six','3.6 L','Flat-six','Naturally aspirated',6,4,'Strut','Multi-link',6],
+ ['2006 Corvette C6 Z06','LS7','7.0 L','V8','Naturally aspirated',6,4,'Double wishbone','Double wishbone',6],
+ ['1995 Mazda RX-7 FD (US)','13B-REW','1.3 L','Twin-rotor','Twin turbo',4,1,'Double wishbone','Double wishbone',5],
+ ['2003 Mustang SVT Cobra','4.6 DOHC Modular','4.6 L','V8','Supercharged',2,1,'Modified strut','Multi-link',6],
+ ['2006 Mitsubishi Lancer Evo IX (US base)','4G63','2.0 L','Inline-four','Single turbo',4,2,'Strut','Multi-link',5]
+];
+const thermal=[
+ ['Cross-flow head','What design spreads coolant across the S54 cylinder head?','Coolant travels across the head to keep temperatures more even.','Air-cooled fins','Oil-only cooling','Charge-air spray'],
+ ['Front intercooler','Which part behind the front bumper cools air from the RB26 twin turbos?','Air entering the front opening carries heat away from the compressed intake air.','Heater core','Engine radiator','Exhaust manifold'],
+ ['Side intercooler','Where does the stock Supra Turbo cool its compressed intake air?','The factory intercooler sits off to one side behind the front bumper.','Inside the fuel tank','Above the cylinder head','Under the rear wing'],
+ ['Three front radiators','How does the 997 GT3 RS shed coolant heat at the nose?','Two side radiators and a center radiator receive hot coolant from the rear engine.','Rear cooling fins alone','One roof radiator','Two rear intercoolers'],
+ ['Air-to-oil cooler','What cools the LS7 engine oil directly with outside air?','Oil passes through a dedicated cooler. The radiator handles engine coolant separately.','Charge-air intercooler','Heater core','Coolant thermostat'],
+ ['Rotor housings','Where does coolant absorb combustion heat in the 13B rotary?','Liquid passages surround the rotor housings instead of conventional piston cylinders.','Turbo compressor blades','Piston skirts','Intake filter'],
+ ['Liquid intercooler','What cools the air leaving the Cobra supercharger?','A separate coolant loop takes heat from the intake air to a front heat exchanger.','Engine oil pan','Dry air filter','Exhaust catalyst'],
+ ['Front intercooler','What sits in the Evo’s front opening to cool turbocharged intake air?','Outside air passes through the core while compressed air flows inside it.','Cabin heater','Brake duct','Fuel rail']
+];
+const heatDetail=[
+ ['Even head temperature','What is the goal of cross-flow cooling in the S54?','Spreading coolant across the head reduces hot spots.','Higher oil pressure','More turbo boost','Hotter intake air'],
+ ['Two turbos','How many turbochargers feed the stock Skyline charge-air system?','Both turbochargers compress air, heating it before the common intercooler.','One turbo','One supercharger','Four turbos'],
+ ['Sequential turbos','What heats the air before the Supra’s intercooler?','The sequential turbo system compresses the air. Compression raises its temperature.','Coolant pump','Radiator fan','Throttle cable'],
+ ['Long coolant pipes','What links the rear flat-six to the front radiators?','Coolant must travel the length of the chassis and return to the engine.','Short air ducts only','A driveshaft','Brake pipes'],
+ ['Separate oil tank','Where does the Z06 dry-sump system store most of its oil while running?','A scavenge pump returns oil to a remote reservoir, helping maintain supply in corners.','Deep wet sump','Coolant tank','Radiator end tank'],
+ ['Twin turbochargers','What heats the RX-7 intake air before it reaches the intercooler?','Compressing air with the sequential turbos raises its temperature.','Oil filter','Water pump','Exhaust silencer'],
+ ['Electric pump','What circulates liquid in the Cobra’s intercooler circuit?','Its own electric pump circulates coolant between the charge cooler and heat exchanger.','Belt-driven engine fan','Power steering pump','Fuel pump'],
+ ['One turbo','How many stock turbos feed the Evo IX intercooler?','The 4G63 has one turbocharger. Its compressor heats air as it raises pressure.','Two turbos','Three turbos','One supercharger']
+];
+function modelDeck(i,s){
+ const [model,code,size,layout,boost,front,rear,fs,rs,gears]=profiles[i];
+ const drive=lineup[i][7], awd=drive==='AWD', porsche=i===3, z06=i===4, rotary=i===5;
+ const where=porsche?'Behind the rear axle':'Ahead of the cabin';
+ const placement=['Ahead of the cabin','Behind the rear axle','Between the seats','Under the rear seat'];
+ const deck=[];
+ function add(a,q,why,...pool){
+   const wrong=[...new Set(pool)].filter(x=>x!==a);
+   deck.push({a,q,why,options:[a,...shuffle(wrong).slice(0,3)]});
+ }
+ const values=n=>profiles.map(row=>row[n]);
+ if(s===0){
+   add(layout,'What engine layout came in this car?',layout==='Twin-rotor'?'Two rotors turn inside separate housings instead of using pistons.':code+' uses the '+layout.toLowerCase()+' layout. '+(boost==='Naturally aspirated'?'It breathes without boost.':'Its intake air is compressed before combustion.'),...values(3));
+   add(code,'Which factory engine belongs to this model?',model+' uses the '+code+' engine. Its layout is '+layout.toLowerCase()+'.',...values(1));
+   add(size,'What is the advertised engine displacement?',code+' is rated at '+size+'. '+(rotary?'That comes from two 654 cc rotors.':'Displacement combines the swept volume of every cylinder.'),...values(2));
+   add(boost,'How does this engine draw in air?',boost==='Naturally aspirated'?'The engine draws air in without a turbo or supercharger.':boost==='Supercharged'?'The crankshaft drives a compressor through a belt.':'Exhaust gas spins '+(i===7?'one turbine':'two turbines')+' to compress incoming air.',...values(4));
+   add(where,'Where is the engine mounted?',porsche?'The flat-six sits behind the rear wheels.':'The engine sits under the front hood.',...placement);
+   const shape={'V8':'Two banks of four','Inline-six':'Six in one row','Inline-four':'Four in one row','Flat-six':'Two opposing banks of three','Twin-rotor':'Two triangular rotors'};
+   add(shape[layout],rotary?'What does the 13B use in place of pistons?':'How are the cylinders arranged?',code+' uses '+shape[layout].toLowerCase()+'.',...Object.values(shape));
+ }
+ if(s===1){
+   const counts=['1','2','4','6'];
+   add(String(front),'How many pistons are in ONE front caliper?',model+' has '+front+' per front caliper. Hydraulic pressure applies the pads.',...counts);
+   add(String(rear),'How many pistons are in ONE rear service caliper?','Each rear caliper uses '+rear+'. The count refers to one wheel.',...counts);
+   const mm=[325,324,323,350,355,294,330,320][i];
+   add(mm+' mm','What is the approximate diameter of the standard front brake disc?',model+' uses a '+mm+' mm front disc in this example. A larger disc gives the pads more leverage at the same clamping force.','280 mm','305 mm','340 mm','380 mm');
+   add(String((front+rear)*2),'How many service brake pistons are there across all four wheels?','Two front calipers and two rear calipers give 2 × ('+front+' + '+rear+') = '+2*(front+rear)+'.','4','6','10','12','16','20');
+   add('Vented discs','What type of front rotor helps this car shed heat?','Air passes through channels between the friction faces of the disc.','Solid discs','Drums','Sealed drums');
+   if(z06)add('Six pads','How many individual pads does one original Z06 front caliper use?','The original six-piston front caliper uses one small pad per piston.','Two pads','Four pads','One pad');
+   else add('Hydraulic pressure','What makes the '+front+'-piston front caliper clamp the disc?','The pedal acts through the master cylinder to pressurize brake fluid.','Engine torque','Cable tension alone','Cooling airflow');
+ }
+ if(s===2){
+   add(...thermal[i]);add(...heatDetail[i]);
+   const charged=boost!=='Naturally aspirated';
+   if(charged)add('Compressed intake air','Which flow is cooled by the intercooler before combustion?',code+' compresses air before it enters the engine. Cooling it raises density at a given pressure.','Brake fluid','Engine oil','Exhaust gas');
+   else add('No factory boost','Why is there no stock charge-air intercooler?',code+' is naturally aspirated. It has no turbo or supercharger heating the intake charge.','Oil replaces coolant','The radiator cools fuel','It uses air brakes');
+   add('Radiator','What transfers heat from the engine coolant to outside air?',porsche?'The rear engine sends hot coolant to the front radiator assembly.':'The radiator uses metal fins and airflow to cool liquid returning from the '+code+'.','Oil filter','Intake manifold','Fuel injector');
+   add('Water pump','What keeps engine coolant moving through the '+code+'?','The pump moves coolant through the engine and cooling circuit.','Oil pump','Thermostat','Alternator');
+   add('Thermostat','What limits radiator flow as the '+code+' warms up?','This temperature-sensitive valve opens further as coolant warms.','Radiator fan','Air filter','Coolant reservoir');
+ }
+ if(s===3){
+   add(drive,'Which drivetrain does this car use?',awd?'The drivetrain can deliver power to both axles.':'Only the rear wheels receive engine torque.','RWD','AWD','FWD','Selectable truck 4WD');
+   add(where,'Where does the power path start?',porsche?'The gearbox is ahead of the rear-mounted engine.':'Torque starts at the front-mounted '+code+'.',...placement);
+   add(gears+' speeds','How many forward gears does this manual version have?',i===7?'The US base Evo IX has five forward gears. The MR has six.':'The manual gearbox has '+gears+' forward ratios, plus reverse.','4 speeds','5 speeds','6 speeds','7 speeds');
+   const path=['Longitudinal RWD','Rear-biased ATTESA AWD','Longitudinal RWD','Rear-engine RWD','Rear transaxle with front engine','Longitudinal RWD','Longitudinal RWD','Transverse AWD'];
+   const reason=['The inline-six and gearbox sit in line with the driveshaft.','ATTESA can send power forward when needed.','A driveshaft connects the front gearbox to the rear differential.','The flat-six and transaxle sit together at the rear.','A torque tube connects the front engine to a rear gearbox and differential.','The rotary sends power back through a long driveshaft.','A driveshaft connects the front gearbox to the independent rear end.','The engine sits sideways. A center differential distributes power between axles.'];
+   add(path[i],'Which layout matches this car?',reason[i],...path);
+   const match=[
+    ['Rear driveshaft','What connects the BMW gearbox to the rear differential?','A long shaft carries torque down the center tunnel.','Front half-shaft','Timing chain','Clutch cable'],
+    ['ATTESA E-TS','Which Nissan system controls torque delivery to the front axle?','A controlled clutch can send torque to the front wheels.','Active Center Differential','VANOS','MIVEC'],
+    ['Rear driveshaft','What links the Supra gearbox to the rear differential?','The shaft runs lengthwise beneath the cabin.','Front half-shaft','Timing belt','Steering rack'],
+    ['Ahead of the engine','Where is the Porsche gearbox relative to the flat-six?','The engine sits behind the rear axle, with the gearbox toward the cabin.','Behind the engine','Beside the front axle','Above the engine'],
+    ['Torque tube','What encloses the shaft between the LS7 and the rear transaxle?','The tube joins the engine and rear assembly around a spinning shaft.','Half-shaft','Bell crank','Steering column'],
+    ['Eccentric shaft','What rotary output shaft delivers torque to the Mazda flywheel?','The two rotors drive an eccentric shaft instead of a piston engine crankshaft.','Camshaft','Balance shaft','Front half-shaft'],
+    ['T-56','Which six-speed gearbox came in the 2003 Cobra?','The T-56 manual sits behind the supercharged V8.','T-5','TR-3650','V160'],
+    ['Active center differential','What regulates front-to-rear differential locking on the Evo IX?','The ACD system varies locking through a hydraulically controlled clutch.','Rear anti-roll bar','Front hub','Clutch pedal']
+   ];
+   add(...match[i]);
+   add('Rear differential','What allows the driven rear wheels to turn at different speeds in a corner?',(z06||porsche?'The rear transaxle includes this gearset. ':'')+'The outside wheel travels farther in a turn.','Clutch pedal','Flywheel','Front anti-roll bar');
+ }
+ if(s===4){
+   const kinds=['Double wishbone','Multi-link','Strut','Solid axle'];
+   add(fs,'Which suspension design guides the front wheels?',fs.includes('trut')?'A structural strut helps locate the top of the wheel carrier.':fs==='Double wishbone'?'Upper and lower arms guide the wheel.':'Several links work together to guide each wheel.',...kinds.filter(x=>fs!=='Modified strut'||x!=='Strut'));
+   add(rs,'Which suspension layout is used at the rear?',rs==='Double wishbone'?'Upper and lower arms guide the rear wheels independently.':'Multiple links position each rear wheel as it moves.',...kinds);
+   add(z06?'Composite leaf springs':'Coil springs','What type of springs support this car?',z06?'A composite spring runs across each axle. Each wheel still moves independently.':'Coiled steel springs store energy when the car rides over a bump.','Composite leaf springs','Coil springs','Air bags only','Torsion bars only');
+   add('Independent','How can the rear wheels move over uneven pavement?',i===6?'The Cobra has independent rear suspension, unlike many Mustangs of its era.':'The '+rs.toLowerCase()+' rear suspension lets the two sides move independently.','Rigid beam','Solid live axle','Locked together');
+   add('Damper','Which component controls rebound after the '+(z06?'leaf':'coil')+' spring compresses?','Damping turns motion into heat so the car settles after a bump.','Wheel hub','Brake rotor','Spring alone');
+   add('Anti-roll bar','Which component resists body roll when the outside suspension compresses more in a turn?','A bar twists when the two sides move differently, helping limit body lean.','Tie rod','Brake line','Wheel bearing');
+ }
+ return deck;
+}
+let deck=[], reference=false;
+function key(){return reference?'parts/'+system.name:selected+'/'+system.name}
+function title(){return (reference?'Parts practice':lineup[selected][0])+' / '+system.name}
+function study(){
+ const card=deck[current];
+ const [name,,,description,hint]=parts[current];
+ const heading=reference?name:card.a;
+ const info=reference?description:card.why;
+ get('counter').textContent=system.name+' / 0'+(current+1)+' of 06';
+ get('bars').innerHTML=deck.map((_,j)=>j===current?'<i class="active"></i>':'<i></i>').join('');
+ get('detail').innerHTML=(reference?'':'<p>'+card.q+'</p>')+'<h2>'+heading+'</h2><p>'+info+'</p>'+(reference?'<aside><small>Look closer</small>'+hint+'</aside>':'');
+ get('next').textContent=current===5?'Take quiz ↗':'Next →';
+ get('prev').disabled=current===0;
+}
+function buildLesson(){
+ const i=systems.indexOf(system);
+ deck=reference?parts.map(([a,,,why,,q])=>({a,q,why,options:[a,...shuffle(parts.map(p=>p[0]).filter(x=>x!==a)).slice(0,3)]})):modelDeck(selected,i);
+ get('context').innerHTML='<b>'+profiles[selected][0]+'</b>　/　'+(reference?'General example · shared across cars':'Factory specs · manual gearbox');
+ get('reference').textContent=reference?'← Car lesson':'Parts diagram';
+ get('diagram').hidden=!reference;
+ get('photo').hidden=reference;
+ get('caption').textContent=reference?'Example · '+system.label:lineup[selected][0]+' / '+system.name;
+ get('quizNow').textContent=reference?'Parts quiz ↗':'Car quiz ↗';
+ best();show(0);
+}
+get('reference').onclick=()=>{reference=!reference;buildLesson()};
+get('quizNow').onclick=()=>start();
+
 let selected=0;
 const choices=lineup.map(([label,,,,,paint],i)=>{
   const b=document.createElement('button');
@@ -349,7 +489,7 @@ const choices=lineup.map(([label,,,,,paint],i)=>{
 });
 function choose(i){
   selected=i;
-  const [label,name,year,build,color,,engine,drive,note]=lineup[i];
+  const [label,name,year,build,color,,engine,drive]=lineup[i];
   choices.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
   const scene=get('scene');
   scene.style.backgroundImage='url("garage-'+(i<4?'a':'b')+'.jpg")';
@@ -359,7 +499,10 @@ function choose(i){
   void scene.offsetWidth;
   scene.className='reveal';
   get('identity').innerHTML='<small>0'+(i+1)+' / 08　 '+build+'</small><h1>'+name+'</h1><div id="series">'+year+'</div><div id="details">'+color+'<br>'+engine+'　·　'+drive+'</div>';
-  get('context').innerHTML='<b>'+label+'　/　</b>'+note+' Diagrams show general examples.';
+  get('photo').style.backgroundImage=scene.style.backgroundImage;
+  get('photo').style.backgroundPosition=scene.style.backgroundPosition;
+  get('photo').setAttribute('aria-label',color+' '+label);
+  select(0);
 }
 function page(id){
   ['garage','lesson','quiz'].forEach((view,i)=>{
@@ -383,7 +526,7 @@ function shuffle(items){
   }
   return list;
 }
-function start(ids=parts.map((_,i)=>i)){
+function start(ids=deck.map((_,i)=>i)){
   order=shuffle(ids);
   missed=[];
   index=0;
@@ -393,19 +536,19 @@ function start(ids=parts.map((_,i)=>i)){
 function ask(){
   window.scrollTo(0,0);
   const id=order[index], quiz=get('quiz');
-  quiz.innerHTML='<small>'+system.name+' / Question '+(index+1)+' / '+order.length+'</small><progress max="'+order.length+'" value="'+(index+1)+'"></progress><h2>'+parts[id][5]+'</h2><div id="answers"></div><p id="feedback"></p><button class="primary" id="advance" hidden>'+(index+1===order.length?'See score':'Next question →')+'</button>';
-  const others=shuffle(parts.map((_,i)=>i).filter(i=>i!==id)).slice(0,3);
-  for(const option of shuffle([id,...others])){
+  quiz.innerHTML='<small>'+title()+' / Question '+(index+1)+' / '+order.length+'</small><progress max="'+order.length+'" value="'+(index+1)+'"></progress><h2>'+deck[id].q+'</h2><div id="answers"></div><p id="feedback"></p><button class="primary" id="advance" hidden>'+(index+1===order.length?'See score':'Next question →')+'</button>';
+  const card=deck[id];
+  for(const option of shuffle(card.options)){
     const button=document.createElement('button');
-    button.textContent=parts[option][0];
+    button.textContent=option;
     get('answers').append(button);
     button.onclick=()=>{
       for(const b of get('answers').children){
         b.disabled=true;
-        if(b.textContent===parts[id][0]) b.className='right';
+        if(b.textContent===card.a) b.className='right';
       }
-      if(option!==id){missed.push(id);button.className='wrong'}
-      get('feedback').textContent=(option===id?'Correct! ':'Answer: '+parts[id][0]+'. ')+parts[id][3];
+      if(option!==card.a){missed.push(id);button.className='wrong'}
+      get('feedback').textContent=(option===card.a?'Correct! ':'Answer: '+card.a+'. ')+card.why;
       get('advance').hidden=false;
       get('advance').focus();
     };
@@ -413,16 +556,15 @@ function ask(){
   get('advance').onclick=()=>++index<order.length?ask():finish();
 }
 function finish(){
-  if(order.length===parts.length){
-    scores[system.name]=Math.max(scores[system.name]||0,order.length-missed.length);
-    try{localStorage.setItem('autoLearn.best.v2',JSON.stringify(scores))}catch{}
+  if(order.length===deck.length){
+    scores[key()]=Math.max(scores[key()]||0,order.length-missed.length);
+    try{localStorage.setItem('autoLearn.best.v3',JSON.stringify(scores))}catch{}
     best();
   }
-  get('quiz').innerHTML='<small>'+system.name+' / Round complete</small><h1>'+(order.length-missed.length)+' / '+order.length+'</h1><p>'+(missed.length?'Review these parts: '+missed.map(i=>parts[i][0]).join(', '):'All correct! You identified every part in this round.')+'</p><nav><button id="again">Full quiz</button><button class="primary" id="retry">'+(missed.length?'Retry missed':'Explore parts')+'</button></nav>';
+  get('quiz').innerHTML='<small>'+title()+' / Round complete</small><h1>'+(order.length-missed.length)+' / '+order.length+'</h1><p>'+(missed.length?'Review: '+missed.map(i=>deck[i].a).join(', '):'All correct! You finished this round.')+'</p><nav><button id="again">Full quiz</button><button class="primary" id="retry">'+(missed.length?'Retry missed':'Back to lesson')+'</button></nav>';
   get('again').onclick=()=>start();
   get('retry').onclick=()=>missed.length?start(missed):mode(false);
 }
-select(0);
 choose(0);
 page('garage');
 </script>
