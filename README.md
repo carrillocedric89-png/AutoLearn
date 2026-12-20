@@ -6,7 +6,7 @@ Pick one of eight cars and explore five systems. Each combination has six study 
 
 [Download AutoLearn](https://github.com/carrillocedric89-png/AutoLearn/archive/refs/heads/main.zip), extract the ZIP and open **index.html** in your browser. To update an older copy, download the current version again.
 
-Keep both garage JPEGs beside index.html for offline use. Pick a car, choose **Explore systems**, and use the system tabs to switch topics. **Quiz** tests the current system. **Garage** returns to the lineup.
+All eight car images are embedded in **index.html**. You can move that file anywhere or use it offline. The original JPEGs are retained as source artwork. Pick a car, choose **Explore systems**, and use the system tabs to switch topics. **Quiz** tests the current system. **Garage** returns to the lineup. Switch cars to compare the same system.
 
 ## Learn with your car
 
